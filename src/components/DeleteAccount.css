@@ -1,0 +1,79 @@
+.delete-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-color: var(--error-soft);
+}
+.delete-account h2 { margin: 0 0 var(--space-1); font-size: var(--text-lg); }
+.delete-account p { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.delete-account__open { flex: none; color: var(--error); }
+
+.delete-account__dialog {
+  width: min(500px, calc(100vw - 2rem));
+  padding: var(--space-6);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: #150e20;
+  color: var(--text-primary);
+}
+.delete-account__dialog::backdrop { background: rgba(6, 3, 10, 0.72); backdrop-filter: blur(4px); }
+.delete-account__dialog h2 { margin: 0 0 var(--space-3); font-size: var(--text-xl); }
+.delete-account__list {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.delete-account__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.delete-account__field input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  font-weight: 400;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.delete-account__field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-muted);
+}
+.delete-account__error {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--error-soft);
+  color: var(--error);
+  font-size: var(--text-sm);
+}
+.delete-account__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+.btn-danger {
+  background: var(--error);
+  color: #fff;
+  border: 1px solid transparent;
+}
+.btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
+
+@media (max-width: 640px) {
+  .delete-account { flex-direction: column; align-items: flex-start; }
+}
