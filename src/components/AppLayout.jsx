@@ -13,10 +13,10 @@ const NAV = [
   { to: '/app/questionnaire', label: 'Test', icon: ListChecks },
   { to: '/app/coach', label: 'Coach', icon: MessagesSquare },
   { to: '/app/history', label: 'Historique', icon: History },
-  // Sur mobile, la barre du bas reste à 5 entrées : le profil s'ouvre depuis l'accueil.
+  // Sur mobile, le profil s'ouvre depuis l'accueil (barre du bas limitée à 6 entrées).
   { to: '/app/profile', label: 'Profil', icon: UserRound, desktopOnly: true },
   // Rencontres : seulement quand la fonctionnalité est ouverte à ce compte.
-  { to: '/app/rencontres', label: 'Rencontres', icon: HeartHandshake, desktopOnly: true, dating: true },
+  { to: '/app/rencontres', label: 'Rencontres', icon: HeartHandshake, dating: true },
 ];
 
 export default function AppLayout() {
@@ -93,8 +93,13 @@ export default function AppLayout() {
               end={item.end}
               className={({ isActive }) => `app-bottom-nav__link ${isActive ? 'is-active' : ''}`}
             >
-              <Icon size={20} />
-              <span>{item.label}</span>
+              <span className="app-bottom-nav__icon">
+                <Icon size={20} aria-hidden="true" />
+                {item.dating && dating?.unread > 0 && (
+                  <span className="app-nav__badge" aria-label={`${dating.unread} messages non lus`}>{dating.unread}</span>
+                )}
+              </span>
+              <span className="app-bottom-nav__label">{item.label}</span>
             </NavLink>
           );
         })}
