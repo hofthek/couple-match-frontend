@@ -5,13 +5,13 @@ import { useToast } from './useToast';
 import './PushToggle.css';
 
 const TEXT = {
-  off: 'Recevez une notification quand on vous écrit ou quand un intérêt devient réciproque, même application fermée.',
-  on: 'Vous êtes prévenu·e des nouveaux messages et des intérêts réciproques sur cet appareil. Le contenu des messages n\'apparaît jamais dans la notification.',
+  off: 'Recevez une notification quand quelqu\'un s\'intéresse à vous, quand c\'est réciproque et quand on vous écrit, même application fermée.',
+  on: 'Vous êtes prévenu·e des intérêts reçus, des intérêts réciproques et des nouveaux messages sur cet appareil. Le contenu des messages n\'apparaît jamais dans la notification.',
   denied: 'Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur, puis revenez ici.',
   'ios-install': 'Sur iPhone, ajoutez d\'abord CoupleMatch à l\'écran d\'accueil (bouton Partager, puis « Sur l\'écran d\'accueil »), puis ouvrez l\'application depuis son icône.',
 };
 
-// Activer ou couper les notifications push (messages, intérêts réciproques), pour cet appareil.
+// Activer ou couper les notifications push (intérêts reçus et réciproques, messages), pour cet appareil.
 // compact : n'affiche rien quand c'est déjà activé (bandeau d'incitation).
 export default function PushToggle({ compact = false }) {
   const toast = useToast();
