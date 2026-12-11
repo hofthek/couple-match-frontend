@@ -13,8 +13,7 @@ const NAV = [
   { to: '/app/questionnaire', label: 'Test', icon: ListChecks },
   { to: '/app/coach', label: 'Coach', icon: MessagesSquare },
   { to: '/app/history', label: 'Historique', icon: History },
-  // Sur mobile, le profil s'ouvre depuis l'accueil (barre du bas limitée à 6 entrées).
-  { to: '/app/profile', label: 'Profil', icon: UserRound, desktopOnly: true },
+  { to: '/app/profile', label: 'Profil', icon: UserRound },
   // Rencontres : seulement quand la fonctionnalité est ouverte à ce compte.
   { to: '/app/rencontres', label: 'Rencontres', icon: HeartHandshake, dating: true },
 ];
@@ -84,7 +83,7 @@ export default function AppLayout() {
       </main>
 
       <nav className="app-bottom-nav" aria-label="Navigation mobile">
-        {nav.filter((item) => !item.desktopOnly).map((item) => {
+        {nav.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink
