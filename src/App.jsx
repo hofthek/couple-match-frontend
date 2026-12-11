@@ -4,6 +4,8 @@ import { useAuth } from './context/AuthContext';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Join from './pages/Join';
 import AppLayout from './components/AppLayout';
 import Dashboard from './pages/Dashboard';
@@ -43,6 +45,8 @@ export default function App() {
       <Route path="/c/:token" element={<CompatibilityInvite />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route
         path="/app"
         element={

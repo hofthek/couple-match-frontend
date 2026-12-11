@@ -78,6 +78,7 @@ export default function Login() {
               placeholder="••••••••"
             />
           </label>
+          <Link to="/forgot-password" className="auth-forgot">Mot de passe oublié ?</Link>
           <button type="submit" className="btn btn-primary" disabled={loading}>
             {loading ? <><Loader2 size={16} className="spin" /> Connexion…</> : 'Se connecter'}
           </button>
