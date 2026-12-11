@@ -20,6 +20,8 @@ import CompatibilityInvite from './pages/CompatibilityInvite';
 import Dating from './pages/Dating';
 import DatingChat from './pages/DatingChat';
 import Messages from './pages/Messages';
+import Challenges from './pages/Challenges';
+import Premium from './pages/Premium';
 import { hideSplash } from './splash';
 import './App.css';
 
@@ -70,6 +72,8 @@ export default function App() {
         <Route path="rencontres/discussions/:id" element={<DatingChat />} />
         <Route path="rencontres/profil" element={<Dating section="profile" />} />
         <Route path="messages" element={<Messages />} />
+        <Route path="defis" element={<Challenges />} />
+        <Route path="premium" element={<Premium />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import ApiErrorBlock from '../components/ApiErrorBlock';
 import Avatar from '../components/Avatar';
+import { pillarLabel } from '../lib/pillars';
 import './ResultDetails.css';
 
 export default function ResultDetails() {
@@ -95,7 +96,7 @@ export default function ResultDetails() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: Math.min(i, 12) * 0.03 }}
           >
-            {q.pillar && <span className="badge rd-card__pillar">{q.pillar}</span>}
+            {q.pillar && <span className="badge rd-card__pillar">{pillarLabel(q.pillar)}</span>}
             <h2 className="rd-card__title">{q.title}</h2>
             <div className="rd-options">
               {q.options?.map((opt) => {

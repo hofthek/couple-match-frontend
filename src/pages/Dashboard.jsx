@@ -16,6 +16,7 @@ import Avatar from '../components/Avatar';
 import { useToast } from '../components/useToast';
 import PushToggle from '../components/PushToggle';
 import DatingTeaser from '../components/DatingTeaser';
+import ChallengeTeaser from '../components/ChallengeTeaser';
 import RelationshipPicker from '../components/RelationshipPicker';
 import { RELATIONSHIP_OPTIONS, relationshipLabel } from '../lib/relationship';
 import './Dashboard.css';
@@ -604,6 +605,9 @@ export default function Dashboard() {
                 </span>
               </Link>
             )}
+
+            {/* Défi de la semaine — uniquement si couple complet */}
+            {hasPartner && <ChallengeTeaser />}
 
             {/* Coach IA — uniquement si couple complet */}
             {hasPartner && (

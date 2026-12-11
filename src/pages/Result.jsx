@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Heart, AlertCircle, Lightbulb, Share2, ChevronLeft, ChevronRight, Clock, MessagesSquare, HeartHandshake } from 'lucide-react';
+import { Sparkles, Heart, AlertCircle, Lightbulb, Share2, ChevronLeft, ChevronRight, Clock, MessagesSquare, HeartHandshake, Download, Loader2 } from 'lucide-react';
 import api from '../api/client';
 import ScoreRing from '../components/ScoreRing';
 import RadarChart from '../components/RadarChart';
@@ -10,6 +10,8 @@ import LoadingSkeleton from '../components/LoadingSkeleton';
 import ApiErrorBlock from '../components/ApiErrorBlock';
 import { useToast } from '../components/useToast';
 import { resultTone } from '../lib/relationship';
+import { downloadBlob, renderResultImage } from '../lib/shareImage';
+import { pillarLabel } from '../lib/pillars';
 import './Result.css';
 
 const LEVEL_TONES = {
@@ -27,6 +29,7 @@ export default function Result() {
   const [error, setError] = useState('');
   const [adviceIndex, setAdviceIndex] = useState(0);
   const [confettiActive, setConfettiActive] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   useEffect(() => {
     document.title = 'Résultat — CoupleMatch';
@@ -47,21 +50,53 @@ export default function Result() {
       .finally(() => setLoading(false));
   }, [id]);
 
+  // Partage : une image du résultat (WhatsApp, Instagram…) avec un petit texte et l'adresse publique
+  // de CoupleMatch (la page du résultat est privée). Sans partage de fichiers : l'image est téléchargée.
+  function buildImage() {
+    const words = resultTone(result.relationship_status);
+    return renderResultImage({
+      percentage: result.percentage,
+      levelLabel: words.levels[result.level] || result.level,
+      title: result.kind === 'match' ? 'Notre compatibilité' : 'Notre compatibilité de couple',
+      pillars: (result.pillar_results || [])
+        .map((p) => ({ label: pillarLabel(p.pillar), value: p.percentage }))
+        .sort((a, b) => b.value - a.value),
+      site: window.location.host,
+    });
+  }
+
   async function handleShare() {
     const words = resultTone(result.relationship_status);
-    const text = words.shareText(result.percentage, words.levels[result.level] || result.level);
-    const url = typeof window !== 'undefined' ? window.location.href : '';
-    if (navigator.share) {
-      try {
+    const text = words.shareText(Math.round(result.percentage), words.levels[result.level] || result.level);
+    const url = window.location.origin;
+    setSharing(true);
+    try {
+      const blob = await buildImage();
+      const file = new File([blob], 'couplematch-resultat.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'CoupleMatch', text: `${text}\n${url}` });
+      } else if (navigator.share) {
         await navigator.share({ title: 'CoupleMatch', text, url });
-      } catch { /* user cancelled */ }
-    } else {
-      try {
-        await navigator.clipboard.writeText(`${text}\n${url}`);
-        toast.success('Résultat copié dans le presse-papier');
-      } catch {
-        toast.error('Impossible de copier');
+      } else {
+        downloadBlob(blob, 'couplematch-resultat.png');
+        await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {});
+        toast.success('Image téléchargée et texte copié');
       }
+    } catch (e) {
+      if (e?.name !== 'AbortError') toast.error('Partage impossible');
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  async function handleDownload() {
+    setSharing(true);
+    try {
+      downloadBlob(await buildImage(), 'couplematch-resultat.png');
+    } catch {
+      toast.error('Image impossible à créer');
+    } finally {
+      setSharing(false);
     }
   }
 
@@ -85,7 +120,7 @@ export default function Result() {
   const isMatch = result.kind === 'match';
   const suggestDuo = isMatch && !result.in_duo;
   const radarData = (result.pillar_results || []).map((p) => ({
-    label: p.pillar,
+    label: pillarLabel(p.pillar),
     value: Math.round(p.percentage),
   }));
   const advices = result.advice || [];
@@ -114,8 +149,11 @@ export default function Result() {
         </div>
 
         <div className="result-hero__actions">
-          <button type="button" className="btn btn-primary" onClick={handleShare}>
-            <Share2 size={16} /> Partager
+          <button type="button" className="btn btn-primary" onClick={handleShare} disabled={sharing}>
+            {sharing ? <Loader2 size={16} className="spin" /> : <Share2 size={16} />} Partager
+          </button>
+          <button type="button" className="btn btn-outline" onClick={handleDownload} disabled={sharing}>
+            <Download size={16} /> Image
           </button>
           <Link to={`/app/result/${id}/details`} className="btn btn-outline">
             Détails des réponses
@@ -140,7 +178,7 @@ export default function Result() {
           <ul className="pillar-bars">
             {result.pillar_results.map((p) => (
               <li key={p.pillar}>
-                <span className="pillar-bars__name">{p.pillar}</span>
+                <span className="pillar-bars__name">{pillarLabel(p.pillar)}</span>
                 <span className="pillar-bars__track">
                   <span
                     className="pillar-bars__fill"
@@ -173,7 +211,7 @@ export default function Result() {
           {result.strengths.pillars?.length > 0 && (
             <div className="chip-row">
               {result.strengths.pillars.map((x) => (
-                <span key={x.pillar} className="chip chip--success">{x.pillar}</span>
+                <span key={x.pillar} className="chip chip--success">{pillarLabel(x.pillar)}</span>
               ))}
             </div>
           )}
@@ -202,7 +240,7 @@ export default function Result() {
           {result.sensitive_zones.pillars?.length > 0 && (
             <div className="chip-row">
               {result.sensitive_zones.pillars.map((x) => (
-                <span key={x.pillar} className="chip chip--warning">{x.pillar}</span>
+                <span key={x.pillar} className="chip chip--warning">{pillarLabel(x.pillar)}</span>
               ))}
             </div>
           )}

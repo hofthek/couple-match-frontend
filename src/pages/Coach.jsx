@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, Send, Loader2, Sparkles, Plus, MessagesSquare,
-  Trash2, AlertTriangle,
+  Trash2, AlertTriangle, Star,
 } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -113,6 +113,9 @@ export default function Coach() {
     try {
       const { data } = await api.post(`/coach/conversations/${active.id}/messages`, { content });
       if (data?.success) {
+        setStatus((prev) => (prev && prev.messages_left != null
+          ? { ...prev, messages_left: Math.max(0, prev.messages_left - 1) }
+          : prev));
         setActive((prev) => {
           const withoutTemp = (prev.messages || []).filter((m) => m.id !== tempId);
           return {
@@ -137,7 +140,13 @@ export default function Coach() {
         });
       }
     } catch (e) {
-      toast.error(e.response?.data?.message || 'Erreur lors de l\'envoi');
+      if (e.response?.status === 402) {
+        // Plus de questions gratuites ce mois-ci : on rend le texte et on propose Premium.
+        setStatus((prev) => ({ ...(prev || {}), messages_left: 0 }));
+        setDraft(content);
+      } else {
+        toast.error(e.response?.data?.message || 'Erreur lors de l\'envoi');
+      }
       // Retirer le message optimiste
       setActive((prev) => ({ ...prev, messages: (prev?.messages || []).filter((m) => m.id !== tempId) }));
     } finally {
@@ -308,6 +317,13 @@ export default function Coach() {
                 )}
               </div>
 
+              {status?.messages_left === 0 && (
+                <div className="coach-limit" role="status">
+                  <Star size={16} />
+                  <span>Vous avez utilisé {status.free_messages > 1 ? `vos ${status.free_messages} questions gratuites` : 'votre question gratuite'} du mois. Passez à Premium pour parler au coach sans limite.</span>
+                  <Link to="/app/premium" className="btn btn-primary btn-sm">Voir Premium</Link>
+                </div>
+              )}
               <form onSubmit={sendMessage} className="coach-composer">
                 <textarea
                   ref={textareaRef}
@@ -317,17 +333,25 @@ export default function Coach() {
                   placeholder="Écrivez votre message…"
                   rows={2}
                   maxLength={4000}
-                  disabled={sending}
+                  disabled={sending || status?.messages_left === 0}
                 />
                 <button
                   type="submit"
                   className="btn btn-primary coach-send"
-                  disabled={sending || !draft.trim()}
+                  disabled={sending || !draft.trim() || status?.messages_left === 0}
                   aria-label="Envoyer"
                 >
                   {sending ? <Loader2 size={16} className="spin" /> : <Send size={16} />}
                 </button>
               </form>
+              {status?.messages_left > 0 && (
+                <p className="coach-quota">
+                  {status.messages_left > 1
+                    ? `Encore ${status.messages_left} questions gratuites ce mois-ci.`
+                    : 'Encore 1 question gratuite ce mois-ci.'}{' '}
+                  <Link to="/app/premium">Premium : illimité</Link>
+                </p>
+              )}
               <p className="coach-hint">⌘/Ctrl + Entrée pour envoyer · Le coach n'est pas un thérapeute. En cas d'urgence, contactez un professionnel.</p>
             </>
           )}

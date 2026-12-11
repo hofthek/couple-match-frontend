@@ -1,19 +1,45 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Sparkles, Star } from 'lucide-react';
 import api from '../api/client';
 import ApiErrorBlock from '../components/ApiErrorBlock';
 import LoadingSkeleton from '../components/LoadingSkeleton';
+import EvolutionChart from '../components/EvolutionChart';
+import { usePremium } from '../lib/premium';
 import './History.css';
 
 const LEVEL_LABELS = { strong: 'Très forte', solid: 'Solide', fragile: 'Fragile', weak: 'Faible' };
 const LEVEL_TONES = { strong: 'tone-strong', solid: 'tone-solid', fragile: 'tone-fragile', weak: 'tone-weak' };
 
+// Courbe d'évolution : sans Premium (quand la formule est active), seulement les derniers tests.
+function HistoryCurve({ list, premium }) {
+  const chronological = list
+    .filter((s) => s.completed_at)
+    .map((s) => ({ id: s.id, date: s.completed_at, percentage: Number(s.percentage) }))
+    .reverse();
+  const limited = premium?.enabled && !premium.active && chronological.length > premium.free_history_points;
+  const points = limited ? chronological.slice(-premium.free_history_points) : chronological;
+  if (points.length < 2) return null;
+
+  return (
+    <div>
+      <EvolutionChart points={points} />
+      {limited && (
+        <p className="evolution-chart__more">
+          <Star size={14} /> Courbe des {premium.free_history_points} derniers tests.
+          <Link to="/app/premium">Voir toute votre évolution avec Premium</Link>
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function History() {
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const premium = usePremium();
 
   const load = useCallback(() => {
     setLoading(true);
@@ -70,6 +96,8 @@ export default function History() {
           <Link to="/app/questionnaire" className="btn btn-primary">Commencer un test</Link>
         </div>
       ) : (
+        <>
+        <HistoryCurve list={list} premium={premium} />
         <ul className="history-list">
           {list.map((s, i) => (
             <motion.li
@@ -97,6 +125,7 @@ export default function History() {
             </motion.li>
           ))}
         </ul>
+        </>
       )}
 
       <p className="history-back">

@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Check, Download, Loader2, Pencil, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Check, Download, Loader2, Pencil, Star, X } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { formatPrice, usePremium } from '../lib/premium';
 import Avatar from './Avatar';
 import { useToast } from './useToast';
 import './AccountCard.css';
@@ -16,6 +18,7 @@ export default function AccountCard() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const premium = usePremium();
 
   // « Télécharger mes données » : fichier JSON envoyé par l'API (avec le jeton, donc pas un simple lien).
   async function downloadData() {
@@ -103,6 +106,19 @@ export default function AccountCard() {
           </>
         )}
       </div>
+      {premium?.enabled && (
+        <div className="account-card__export">
+          <div>
+            <strong><Star size={13} className="account-card__star" /> Premium</strong>
+            <p>
+              {premium.premium
+                ? `Actif jusqu'au ${new Date(premium.until).toLocaleDateString('fr-FR', { dateStyle: 'long' })}${premium.via_partner ? `, grâce à ${premium.via_partner}` : ''}.`
+                : `Coach illimité, défis bonus et courbe complète : ${formatPrice(premium.price, premium.currency)} pour ${premium.period_days} jours.`}
+            </p>
+          </div>
+          <Link to="/app/premium" className="btn btn-ghost btn-sm">{premium.premium ? 'Gérer' : 'Découvrir'}</Link>
+        </div>
+      )}
       <div className="account-card__export">
         <div>
           <strong>Mes données</strong>

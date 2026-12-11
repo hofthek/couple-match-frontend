@@ -55,3 +55,4 @@
 @media (max-width: 640px) {
   .account-card__row { align-items: flex-start; }
 }
+.account-card__star { color: var(--gold); vertical-align: -1px; }
