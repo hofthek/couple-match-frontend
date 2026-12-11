@@ -5,13 +5,13 @@ import { useToast } from './useToast';
 import './PushToggle.css';
 
 const TEXT = {
-  off: 'Recevez une notification pour les nouvelles propositions, quand quelqu\'un s\'intéresse à vous, quand c\'est réciproque et quand on vous écrit, même application fermée.',
-  on: 'Vous êtes prévenu·e des nouvelles propositions, des intérêts reçus et réciproques et des nouveaux messages sur cet appareil. Le contenu des messages n\'apparaît jamais dans la notification.',
+  off: 'Recevez une notification pour vos nouveaux résultats de test, les messages de l\'équipe et les Rencontres (propositions, intérêts, messages), même application fermée.',
+  on: 'Vous êtes prévenu·e sur cet appareil de vos nouveaux résultats, des messages de l\'équipe et des Rencontres. Le contenu des messages n\'apparaît jamais dans la notification.',
   denied: 'Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur, puis revenez ici.',
   'ios-install': 'Sur iPhone, ajoutez d\'abord CoupleMatch à l\'écran d\'accueil (bouton Partager, puis « Sur l\'écran d\'accueil »), puis ouvrez l\'application depuis son icône.',
 };
 
-// Activer ou couper les notifications push (propositions, intérêts reçus et réciproques, messages), pour cet appareil.
+// Activer ou couper les notifications push (résultats, messages de l'équipe, Rencontres), pour cet appareil.
 // compact : n'affiche rien quand c'est déjà activé (bandeau d'incitation).
 export default function PushToggle({ compact = false }) {
   const toast = useToast();
@@ -48,7 +48,7 @@ export default function PushToggle({ compact = false }) {
     <section className={`card push-toggle push-toggle--${state}`}>
       <span className="push-toggle__icon"><Icon size={18} /></span>
       <div className="push-toggle__body">
-        <strong>{state === 'on' ? 'Notifications activées' : 'Notifications des rencontres'}</strong>
+        <strong>{state === 'on' ? 'Notifications activées' : 'Notifications'}</strong>
         <p>{TEXT[state]}</p>
       </div>
       {(state === 'off' || state === 'on') && (
