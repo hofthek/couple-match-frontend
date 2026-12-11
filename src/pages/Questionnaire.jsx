@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, Clock, Send, Sparkles, Loader2 } from 'lucide-react';
 import api from '../api/client';
@@ -8,8 +8,13 @@ import LoadingSkeleton from '../components/LoadingSkeleton';
 import { useToast } from '../components/useToast';
 import './Questionnaire.css';
 
-export default function Questionnaire() {
-  const [step, setStep] = useState('themes');
+// mode « couple » : test à deux dans la session du couple (choix des thèmes d'abord).
+// mode « solo » : profil personnel, toutes les questions, réponses déjà données reprises.
+export default function Questionnaire({ mode = 'couple' }) {
+  const solo = mode === 'solo';
+  const [searchParams] = useSearchParams();
+  const linkToken = solo ? searchParams.get('link') : null;
+  const [step, setStep] = useState(solo ? 'questions' : 'themes');
   const [themes, setThemes] = useState([]);
   const [selectedThemeIds, setSelectedThemeIds] = useState([]);
   const [questions, setQuestions] = useState([]);
@@ -23,6 +28,23 @@ export default function Questionnaire() {
   const [error, setError] = useState('');
   const navigate = useNavigate();
   const toast = useToast();
+
+  const loadSoloProfile = useCallback(async () => {
+    try {
+      const [profileRes, qRes] = await Promise.all([api.get('/profile'), api.get('/questions')]);
+      const list = qRes.data?.data || [];
+      const prefill = {};
+      (profileRes.data?.data?.answers || []).forEach((a) => { prefill[a.question_id] = a.option_id; });
+      setQuestions(list);
+      setAnswers(prefill);
+      const firstMissing = list.findIndex((q) => !prefill[q.id]);
+      setCurrentIndex(firstMissing === -1 ? 0 : firstMissing);
+    } catch (e) {
+      setError(e.response?.data?.message || 'Erreur chargement');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const loadThemesAndSession = useCallback(async () => {
     try {
@@ -59,11 +81,14 @@ export default function Questionnaire() {
   }, [navigate]);
 
   useEffect(() => {
-    document.title = 'Questionnaire — CoupleMatch';
+    document.title = solo ? 'Mon test — CoupleMatch' : 'Questionnaire — CoupleMatch';
     return () => { document.title = 'CoupleMatch'; };
-  }, []);
+  }, [solo]);
 
-  useEffect(() => { loadThemesAndSession(); }, [loadThemesAndSession]);
+  useEffect(() => {
+    if (solo) loadSoloProfile();
+    else loadThemesAndSession();
+  }, [solo, loadSoloProfile, loadThemesAndSession]);
 
   function toggleTheme(id) {
     setSelectedThemeIds((prev) =>
@@ -122,6 +147,10 @@ export default function Questionnaire() {
     }
     setSubmitting(true);
     setError('');
+    if (solo) {
+      await submitSolo();
+      return;
+    }
     try {
       const payload = {
         session_id: session?.id,
@@ -139,6 +168,26 @@ export default function Questionnaire() {
     } catch (err) {
       setError(err.response?.data?.message || "Erreur lors de l'envoi");
     } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function submitSolo() {
+    try {
+      await api.post('/profile/answers', {
+        answers: questions.map((qu) => ({ question_id: qu.id, option_id: answers[qu.id] })),
+      });
+      if (linkToken) {
+        // Arrivé par le lien de quelqu'un : la comparaison se fait tout de suite.
+        const { data } = await api.post(`/links/${linkToken}/compare`);
+        toast.success('Profil enregistré, voici votre résultat !');
+        navigate(`/app/result/${data.data.session_id}`, { replace: true });
+        return;
+      }
+      toast.success('Profil enregistré !');
+      navigate('/app/profile', { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || "Erreur lors de l'envoi");
       setSubmitting(false);
     }
   }
@@ -168,12 +217,12 @@ export default function Questionnaire() {
     );
   }
 
-  if (error && step === 'themes' && themes.length === 0) {
+  if (error && ((step === 'themes' && themes.length === 0) || (solo && questions.length === 0))) {
     return (
       <div className="questionnaire">
         <ApiErrorBlock
           message={error}
-          onRetry={() => { setError(''); loadThemesAndSession(); }}
+          onRetry={() => { setError(''); if (solo) loadSoloProfile(); else loadThemesAndSession(); }}
           backTo="/app"
           backLabel="Retour au tableau de bord"
         />
@@ -261,9 +310,11 @@ export default function Questionnaire() {
     return (
       <div className="questionnaire-empty">
         <p>Aucune question disponible.</p>
-        <button type="button" className="btn btn-outline" onClick={() => setStep('themes')}>
-          Changer les thèmes
-        </button>
+        {!solo && (
+          <button type="button" className="btn btn-outline" onClick={() => setStep('themes')}>
+            Changer les thèmes
+          </button>
+        )}
       </div>
     );
   }
@@ -283,6 +334,13 @@ export default function Questionnaire() {
 
   return (
     <div className="questionnaire questionnaire-quiz">
+      {solo && (
+        <p className="questionnaire-solo-intro">
+          {linkToken
+            ? 'Répondez pour vous, sans réfléchir à ce que l\'autre attend : votre résultat s\'affiche dès la dernière question.'
+            : 'Répondez pour vous, honnêtement : il n\'y a pas de bonne réponse. Vous pourrez modifier vos réponses plus tard.'}
+        </p>
+      )}
       {error && <div className="questionnaire-error">{error}</div>}
 
       {/* Progress segmenté */}
@@ -364,7 +422,9 @@ export default function Questionnaire() {
         </button>
         {currentIndex === total - 1 && answeredCount === total ? (
           <button type="button" className="btn btn-primary" onClick={handleSubmit} disabled={submitting}>
-            {submitting ? <><Loader2 size={16} className="spin" /> Envoi…</> : <><Send size={16} /> Envoyer mes réponses</>}
+            {submitting
+              ? <><Loader2 size={16} className="spin" /> Envoi…</>
+              : <><Send size={16} /> {solo && linkToken ? 'Voir notre compatibilité' : 'Envoyer mes réponses'}</>}
           </button>
         ) : (
           <button

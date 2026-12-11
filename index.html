@@ -2,15 +2,180 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoupleMatch – Compatibilité de couple</title>
+    <meta name="description" content="Testez votre compatibilité à deux, chaque jour, avec un coach pour avancer ensemble." />
+
+    <!-- Icônes et application installable (le manifeste est ajouté par vite-plugin-pwa) -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" content="#0b0712" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="CoupleMatch" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+
+    <!-- Écrans de démarrage iOS, générés par npm run pwa:assets (même logo que #splash) -->
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-portrait-2048x2732.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-landscape-2732x2048.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-portrait-1668x2388.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-landscape-2388x1668.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-portrait-1536x2048.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-landscape-2048x1536.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-portrait-1640x2360.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-landscape-2360x1640.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-portrait-1668x2224.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1112px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-landscape-2224x1668.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-portrait-1620x2160.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-landscape-2160x1620.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-portrait-1488x2266.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-landscape-2266x1488.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-portrait-1320x2868.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-landscape-2868x1320.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-portrait-1206x2622.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-landscape-2622x1206.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-portrait-1260x2736.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-landscape-2736x1260.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-portrait-1290x2796.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-landscape-2796x1290.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-portrait-1179x2556.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-landscape-2556x1179.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-portrait-1170x2532.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-landscape-2532x1170.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-portrait-1284x2778.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-landscape-2778x1284.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-portrait-1125x2436.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-landscape-2436x1125.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-portrait-1242x2688.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-landscape-2688x1242.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-portrait-828x1792.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-landscape-1792x828.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/apple-splash-portrait-1242x2208.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)" href="/splash/apple-splash-landscape-2208x1242.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-portrait-750x1334.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-landscape-1334x750.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/apple-splash-portrait-640x1136.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" href="/splash/apple-splash-landscape-1136x640.png">
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <meta name="theme-color" content="#0e0a14" />
-    <title>CoupleMatch – Compatibilité de couple</title>
+
+    <!-- Écran de démarrage : affiché à l'ouverture de l'application installée
+         (ou avec ?splash dans l'adresse), avant même le chargement du JavaScript.
+         src/splash.js le retire quand l'application est prête. -->
+    <script>
+      (function () {
+        var installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (installed || /[?&]splash\b/.test(location.search)) {
+          document.documentElement.classList.add('splash-on');
+          // Filet de sécurité : jamais bloqué sur l'écran de démarrage.
+          setTimeout(function () { document.documentElement.classList.remove('splash-on'); }, 8000);
+        }
+      })();
+    </script>
+    <style>
+      html, body { background-color: #0b0712; }
+      #splash { display: none; }
+      .splash-on body { overflow: hidden; }
+      .splash-on #splash {
+        position: fixed; inset: 0; z-index: 9999;
+        display: block;
+        background: #0b0712;
+        color: #f7f1ea;
+        transition: opacity .45s ease, visibility 0s linear .45s;
+      }
+      #splash.is-leaving { opacity: 0; visibility: hidden; }
+      #splash .splash__aurora {
+        position: absolute; inset: 0;
+        background:
+          radial-gradient(ellipse 80% 60% at 20% 0%, rgba(255, 61, 138, .22), transparent 60%),
+          radial-gradient(ellipse 70% 50% at 80% 10%, rgba(198, 104, 217, .18), transparent 60%),
+          radial-gradient(ellipse 60% 50% at 50% 100%, rgba(107, 141, 245, .15), transparent 60%);
+        opacity: 0;
+        animation: splash-fade 1.2s ease .1s forwards;
+      }
+      /* Logo à la même place et à la même taille que sur l'image de démarrage iOS. */
+      #splash .splash__logo {
+        position: absolute; left: 50%; top: 50%;
+        width: 30vmin; height: 30vmin;
+        margin: -15vmin 0 0 -15vmin;
+      }
+      #splash .splash__mark {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff3d8a, #d6256d);
+        box-shadow: 0 0 0 0 rgba(255, 61, 138, 0);
+        animation: splash-glow 1s ease .15s forwards, splash-beat 1.6s ease-in-out .5s infinite;
+      }
+      #splash .splash__mark svg { width: 56%; height: 56%; margin-top: 3%; fill: #fff; }
+      #splash .splash__ring {
+        position: absolute; inset: 0; border-radius: 50%;
+        border: 2px solid rgba(255, 61, 138, .55);
+        opacity: 0;
+        animation: splash-ring 2.4s ease-out .6s infinite;
+      }
+      #splash .splash__ring + .splash__ring { animation-delay: 1.8s; }
+      #splash .splash__text {
+        position: absolute; left: 0; right: 0;
+        top: calc(50% + 15vmin + 28px);
+        text-align: center;
+        opacity: 0; transform: translateY(10px);
+        animation: splash-rise .7s cubic-bezier(.2, .8, .2, 1) .35s forwards;
+      }
+      #splash .splash__name {
+        margin: 0;
+        font: 500 clamp(28px, 8vmin, 44px)/1.1 'Fraunces', Georgia, serif;
+        letter-spacing: -.02em;
+      }
+      #splash .splash__name em {
+        font-style: italic;
+        background: linear-gradient(135deg, #ff3d8a 0%, #c668d9 50%, #6b8df5 100%);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      #splash .splash__tagline {
+        margin: 10px 0 0;
+        font: 500 14px/1.4 'Plus Jakarta Sans', system-ui, sans-serif;
+        color: rgba(247, 241, 234, .6);
+        letter-spacing: .02em;
+      }
+      @keyframes splash-fade { to { opacity: 1; } }
+      @keyframes splash-rise { to { opacity: 1; transform: none; } }
+      @keyframes splash-glow { to { box-shadow: 0 10px 50px rgba(255, 61, 138, .45); } }
+      @keyframes splash-beat {
+        0%, 100% { transform: scale(1); }
+        14% { transform: scale(1.07); }
+        28% { transform: scale(1); }
+        42% { transform: scale(1.05); }
+        60% { transform: scale(1); }
+      }
+      @keyframes splash-ring {
+        0% { opacity: .7; transform: scale(1); }
+        100% { opacity: 0; transform: scale(1.9); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash *, #splash { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+        #splash .splash__ring { display: none; }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <div class="splash__aurora"></div>
+      <div class="splash__logo">
+        <span class="splash__ring"></span>
+        <span class="splash__ring"></span>
+        <span class="splash__mark">
+          <svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        </span>
+      </div>
+      <div class="splash__text">
+        <p class="splash__name">Couple<em>Match</em></p>
+        <p class="splash__tagline">Votre compatibilité, à deux.</p>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

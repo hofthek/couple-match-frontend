@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './components/Toast';
 import './index.css';
+import './pwa/install';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(

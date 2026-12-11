@@ -5,7 +5,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import {
   Copy, Check, Heart, UserPlus, Sparkles, Hourglass, Play,
   ArrowRight, Share2, Link2, History as HistoryIcon, Loader2,
-  Sun, MessagesSquare, Flame,
+  Sun, MessagesSquare, Flame, UserRound, Settings2, LogOut, X,
 } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -14,6 +14,8 @@ import LoadingSkeleton from '../components/LoadingSkeleton';
 import { AvatarPair } from '../components/Avatar';
 import Avatar from '../components/Avatar';
 import { useToast } from '../components/useToast';
+import RelationshipPicker from '../components/RelationshipPicker';
+import { RELATIONSHIP_OPTIONS, relationshipLabel } from '../lib/relationship';
 import './Dashboard.css';
 
 const POLL_INTERVAL_MS = 3000;
@@ -32,6 +34,9 @@ export default function Dashboard() {
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState('');
   const [mode, setMode] = useState(null); // 'create' | 'join' | null
+  const [relStatus, setRelStatus] = useState('couple');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
   const pollRef = useRef(null);
 
   useEffect(() => {
@@ -46,6 +51,12 @@ export default function Dashboard() {
     if (invite && invite.length === 6) {
       setJoinCode(invite.toUpperCase());
       setMode('join');
+    }
+    // ?create=exploring : arrivée depuis une comparaison de profils (« Former un duo »).
+    const create = searchParams.get('create');
+    if (create && RELATIONSHIP_OPTIONS.some((o) => o.value === create)) {
+      setRelStatus(create);
+      setMode('create');
     }
   }, [searchParams]);
 
@@ -86,11 +97,11 @@ export default function Dashboard() {
     setCreating(true);
     setError('');
     try {
-      const { data } = await api.post('/couple');
+      const { data } = await api.post('/couple', { relationship_status: relStatus });
       if (data.success) {
         setCouple(data.data);
         loadSessionOnly();
-        toast.success('Couple créé. Partagez votre code !');
+        toast.success('Duo créé. Partagez votre code !');
       } else setError(data.message || 'Erreur');
     } catch (err) {
       setError(err.response?.data?.message || 'Impossible de créer le couple');
@@ -163,6 +174,37 @@ export default function Dashboard() {
       setError(err.response?.data?.message || 'Code invalide ou expiré.');
     } finally {
       setJoining(false);
+    }
+  }
+
+  async function updateCouple(changes, successMessage) {
+    setSavingSettings(true);
+    try {
+      const { data } = await api.patch('/couple', changes);
+      setCouple(data.data);
+      toast.success(successMessage);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Modification impossible');
+    } finally {
+      setSavingSettings(false);
+    }
+  }
+
+  async function leaveCouple(pending) {
+    const question = pending
+      ? 'Annuler cette invitation ? Le code ne fonctionnera plus.'
+      : 'Quitter ce duo ? Vous garderez l\'historique de vos tests, mais plus le coach ni la question du jour à deux.';
+    if (!window.confirm(question)) return;
+    try {
+      await api.post('/couple/leave');
+      setCouple(null);
+      setSession(null);
+      setDaily(null);
+      setSettingsOpen(false);
+      setMode(null);
+      toast.success(pending ? 'Invitation annulée' : 'Vous avez quitté le duo');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Action impossible');
     }
   }
 
@@ -246,7 +288,8 @@ export default function Dashboard() {
             transition={{ duration: 0.4 }}
           >
             <p className="dashboard-lead">
-              Pour démarrer un test de compatibilité, créez votre couple ou rejoignez celui de votre partenaire.
+              Testez votre compatibilité à deux : créez votre duo, rejoignez celui de l'autre personne,
+              ou commencez seul·e si vous n'êtes pas encore en couple.
             </p>
             <div className="onboarding-grid">
               <button
@@ -255,8 +298,8 @@ export default function Dashboard() {
                 onClick={() => setMode('create')}
               >
                 <span className="onboarding-card__icon"><Heart size={22} /></span>
-                <h3>Créer un couple</h3>
-                <p>Vous générez un code à 6 caractères à partager avec votre partenaire.</p>
+                <h3>Créer un duo</h3>
+                <p>En couple, fiancés, mariés ou en train de vous découvrir : vous invitez l'autre avec un code.</p>
               </button>
               <button
                 type="button"
@@ -264,9 +307,14 @@ export default function Dashboard() {
                 onClick={() => setMode('join')}
               >
                 <span className="onboarding-card__icon"><UserPlus size={22} /></span>
-                <h3>Rejoindre un couple</h3>
-                <p>Votre partenaire vous a envoyé un code ? Saisissez-le ici.</p>
+                <h3>Rejoindre un duo</h3>
+                <p>On vous a envoyé un code ? Saisissez-le ici.</p>
               </button>
+              <Link to="/app/profile" className="onboarding-card onboarding-card--solo">
+                <span className="onboarding-card__icon"><UserRound size={22} /></span>
+                <h3>Pas encore en couple ?</h3>
+                <p>Passez le test seul·e, puis envoyez votre lien : vous saurez si vous êtes compatibles avant de vous engager.</p>
+              </Link>
             </div>
 
             <AnimatePresence mode="wait">
@@ -278,10 +326,17 @@ export default function Dashboard() {
                   exit={{ opacity: 0, height: 0 }}
                   className="onboarding-action card"
                 >
-                  <p>On crée votre couple maintenant ?</p>
+                  <RelationshipPicker value={relStatus} onChange={setRelStatus} disabled={creating} />
+                  {relStatus === 'exploring' && (
+                    <p className="dashboard-note">
+                      En phase de découverte, chacun garde le détail de ses réponses pour lui :
+                      vous verrez le score et vos points d'accord, et vous pourrez tout partager plus tard si vous le souhaitez tous les deux.
+                    </p>
+                  )}
                   <button type="button" className="btn btn-primary" onClick={createCouple} disabled={creating}>
-                    {creating ? <><Loader2 size={16} className="spin" /> Création…</> : <>Créer mon couple <ArrowRight size={16} /></>}
+                    {creating ? <><Loader2 size={16} className="spin" /> Création…</> : <>Créer notre duo <ArrowRight size={16} /></>}
                   </button>
+                  {error && <p className="dashboard-inline-error">{error}</p>}
                 </motion.div>
               )}
               {mode === 'join' && (
@@ -326,9 +381,9 @@ export default function Dashboard() {
             {!hasPartner ? (
               <section className="card invite-card">
                 <header className="invite-card__head">
-                  <span className="badge"><Hourglass size={12} /> En attente du partenaire</span>
-                  <h2>Invitez votre partenaire</h2>
-                  <p>Partagez votre code ou scannez le QR code. Vous démarrerez le test ensemble dès qu'il vous aura rejoint.</p>
+                  <span className="badge"><Hourglass size={12} /> En attente · {relationshipLabel(couple.relationship_status)}</span>
+                  <h2>Invitez l'autre personne</h2>
+                  <p>Partagez votre code ou faites scanner le QR code. Vous démarrerez le test ensemble dès qu'elle vous aura rejoint.</p>
                 </header>
 
                 {couple.invitation_code ? (
@@ -383,15 +438,68 @@ export default function Dashboard() {
                 <div className="invite-pulse" aria-hidden="true">
                   <span /><span /><span />
                 </div>
+
+                <button type="button" className="btn btn-ghost btn-sm invite-cancel" onClick={() => leaveCouple(true)}>
+                  <X size={14} /> Annuler l'invitation
+                </button>
               </section>
             ) : (
               <section className="card couple-card">
-                <header className="couple-card__head">
-                  <span className="badge"><Check size={12} /> Couple actif</span>
-                  <h2>{user?.name} & {couple.partner.name}</h2>
-                  <p>Vous êtes prêts à explorer votre compatibilité.</p>
-                </header>
-                <AvatarPair a={user?.name} b={couple.partner.name} size={56} />
+                <div className="couple-card__top">
+                  <header className="couple-card__head">
+                    <span className="badge"><Check size={12} /> {relationshipLabel(couple.relationship_status)}</span>
+                    <h2>{user?.name} & {couple.partner.name}</h2>
+                    <p>Vous êtes prêts à explorer votre compatibilité.</p>
+                  </header>
+                  <AvatarPair a={user?.name} b={couple.partner.name} size={56} />
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm couple-card__settings-toggle"
+                  onClick={() => setSettingsOpen((o) => !o)}
+                  aria-expanded={settingsOpen}
+                  aria-controls="duo-settings"
+                >
+                  <Settings2 size={14} /> Réglages du duo
+                </button>
+
+                {settingsOpen && (
+                  <div id="duo-settings" className="duo-settings">
+                    <RelationshipPicker
+                      name="duo_relationship_status"
+                      value={couple.relationship_status}
+                      onChange={(v) => updateCouple({ relationship_status: v }, 'Statut mis à jour')}
+                      disabled={savingSettings}
+                    />
+
+                    <label className="duo-switch">
+                      <input
+                        type="checkbox"
+                        checked={!!couple.i_share_details}
+                        onChange={(e) => updateCouple(
+                          { share_details: e.target.checked },
+                          e.target.checked ? 'Vos réponses détaillées sont partagées' : 'Vos réponses détaillées restent privées',
+                        )}
+                        disabled={savingSettings}
+                      />
+                      <span className="duo-switch__track" aria-hidden="true"><span /></span>
+                      <span className="duo-switch__text">
+                        <strong>Montrer le détail de mes réponses</strong>
+                        <span>
+                          Le détail n'est visible que si vous l'acceptez tous les deux.{' '}
+                          {couple.partner_shares_details
+                            ? `${couple.partner.name} l'a accepté.`
+                            : `${couple.partner.name} ne l'a pas encore accepté.`}
+                        </span>
+                      </span>
+                    </label>
+
+                    <button type="button" className="btn btn-ghost btn-sm duo-leave" onClick={() => leaveCouple(false)}>
+                      <LogOut size={14} /> Quitter le duo
+                    </button>
+                  </div>
+                )}
               </section>
             )}
 
@@ -504,9 +612,14 @@ export default function Dashboard() {
               </Link>
             )}
 
-            <Link to="/app/history" className="dashboard-link-history">
-              <HistoryIcon size={14} /> Voir l'historique des tests
-            </Link>
+            <div className="dashboard-links">
+              <Link to="/app/history" className="dashboard-link-history">
+                <HistoryIcon size={14} /> Voir l'historique des tests
+              </Link>
+              <Link to="/app/profile" className="dashboard-link-history">
+                <UserRound size={14} /> Mon profil solo et mes comparaisons
+              </Link>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

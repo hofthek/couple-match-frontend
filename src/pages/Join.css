@@ -90,3 +90,51 @@
   font-size: var(--text-sm);
 }
 .join-back a:hover { color: var(--text-primary); }
+
+/* ---------- Lien « Sommes-nous compatibles ? » ---------- */
+.invite-steps {
+  margin: var(--space-5) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: left;
+}
+.invite-steps li {
+  position: relative;
+  padding-left: 2.25rem;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  counter-increment: step;
+}
+.invite-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: var(--text-xs);
+}
+.invite-steps strong { color: var(--text-primary); }
+.invite-privacy {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--success-soft);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-align: left;
+}
+.invite-privacy svg { flex: none; margin-top: 2px; color: var(--success); }

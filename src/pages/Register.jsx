@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Heart, ArrowLeft, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
+import PasswordInput from '../components/PasswordInput';
 import './Auth.css';
 
 export default function Register() {
@@ -94,8 +95,7 @@ export default function Register() {
           </label>
           <label>
             Mot de passe
-            <input
-              type="password"
+            <PasswordInput
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -106,8 +106,7 @@ export default function Register() {
           </label>
           <label>
             Confirmer le mot de passe
-            <input
-              type="password"
+            <PasswordInput
               value={passwordConfirmation}
               onChange={(e) => setPasswordConfirmation(e.target.value)}
               required

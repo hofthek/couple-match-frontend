@@ -361,3 +361,15 @@
   .cta-inner { padding: var(--space-10) var(--space-5); }
   .landing-footer { flex-direction: column; gap: var(--space-3); text-align: center; }
 }
+
+.hero-solo {
+  margin: var(--space-4) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+.hero-solo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}

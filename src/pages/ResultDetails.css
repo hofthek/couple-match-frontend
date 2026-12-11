@@ -142,3 +142,16 @@
     justify-content: flex-start;
   }
 }
+
+.rd-private {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--info-soft);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+.rd-private svg { flex: none; margin-top: 3px; color: var(--info); }

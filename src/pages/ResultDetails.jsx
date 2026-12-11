@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, Check, Lock } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import LoadingSkeleton from '../components/LoadingSkeleton';
@@ -13,6 +13,8 @@ export default function ResultDetails() {
   const { id } = useParams();
   const { user } = useAuth();
   const [details, setDetails] = useState([]);
+  const [partnerVisible, setPartnerVisible] = useState(false);
+  const [partnerName, setPartnerName] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -24,8 +26,12 @@ export default function ResultDetails() {
   useEffect(() => {
     api.get(`/session/${id}/details`)
       .then((r) => {
-        if (r.data?.success && Array.isArray(r.data.data)) setDetails(r.data.data);
-        else setError(r.data?.message || 'Détails non trouvés');
+        const d = r.data?.data;
+        if (r.data?.success && Array.isArray(d?.questions)) {
+          setDetails(d.questions);
+          setPartnerVisible(!!d.partner_visible);
+          setPartnerName(d.partner_name || '');
+        } else setError(r.data?.message || 'Détails non trouvés');
       })
       .catch((e) => setError(e.response?.data?.message || 'Erreur'))
       .finally(() => setLoading(false));
@@ -58,14 +64,26 @@ export default function ResultDetails() {
             <Avatar name={user?.name} variant="a" size={20} />
             <span>Vous</span>
           </span>
-          <span className="rd-legend__item">
-            <Avatar name="Partenaire" variant="b" size={20} />
-            <span>Partenaire</span>
-          </span>
+          {partnerVisible && (
+            <span className="rd-legend__item">
+              <Avatar name={partnerName || 'Partenaire'} variant="b" size={20} />
+              <span>{partnerName || 'Partenaire'}</span>
+            </span>
+          )}
           <span className="rd-legend__item rd-legend__match">
             <span className="rd-dot rd-dot--match" /> Accord
           </span>
         </div>
+        {!partnerVisible && (
+          <p className="rd-private">
+            <Lock size={14} />
+            <span>
+              Les réponses de {partnerName || 'l\'autre personne'} restent privées : vous voyez vos choix
+              et vos points d'accord (en couleur). Pour tout voir, il faut l'accepter tous les deux
+              dans les réglages du duo.
+            </span>
+          </p>
+        )}
       </header>
 
       <div className="rd-list">
@@ -99,7 +117,7 @@ export default function ResultDetails() {
                       )}
                       {partner && (
                         <span className="rd-pill rd-pill--partner">
-                          <Check size={10} strokeWidth={3} /> Partenaire
+                          <Check size={10} strokeWidth={3} /> {partnerName || 'Partenaire'}
                         </span>
                       )}
                     </span>

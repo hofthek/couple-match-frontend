@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Heart, AlertCircle, Lightbulb, Share2, ChevronLeft, ChevronRight, Clock, MessagesSquare } from 'lucide-react';
+import { Sparkles, Heart, AlertCircle, Lightbulb, Share2, ChevronLeft, ChevronRight, Clock, MessagesSquare, HeartHandshake } from 'lucide-react';
 import api from '../api/client';
 import ScoreRing from '../components/ScoreRing';
 import RadarChart from '../components/RadarChart';
@@ -9,14 +9,8 @@ import Confetti from '../components/Confetti';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import ApiErrorBlock from '../components/ApiErrorBlock';
 import { useToast } from '../components/useToast';
+import { resultTone } from '../lib/relationship';
 import './Result.css';
-
-const LEVEL_LABELS = {
-  strong: 'Très forte compatibilité',
-  solid: 'Solide',
-  fragile: 'Fragile',
-  weak: 'Faible',
-};
 
 const LEVEL_TONES = {
   strong: 'tone-strong',
@@ -54,7 +48,8 @@ export default function Result() {
   }, [id]);
 
   async function handleShare() {
-    const text = `Notre compatibilité de couple : ${result.percentage}% — ${LEVEL_LABELS[result.level] || result.level}`;
+    const words = resultTone(result.relationship_status);
+    const text = words.shareText(result.percentage, words.levels[result.level] || result.level);
     const url = typeof window !== 'undefined' ? window.location.href : '';
     if (navigator.share) {
       try {
@@ -86,6 +81,9 @@ export default function Result() {
   }
 
   const tone = LEVEL_TONES[result.level] || 'tone-solid';
+  const words = resultTone(result.relationship_status);
+  const isMatch = result.kind === 'match';
+  const suggestDuo = isMatch && !result.in_duo;
   const radarData = (result.pillar_results || []).map((p) => ({
     label: p.pillar,
     value: Math.round(p.percentage),
@@ -104,12 +102,12 @@ export default function Result() {
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       >
         <span className="badge result-hero__badge">
-          <Sparkles size={12} /> Votre compatibilité
+          <Sparkles size={12} /> {result.partner_name ? `Votre compatibilité avec ${result.partner_name}` : 'Votre compatibilité'}
         </span>
         <h1 className="display result-hero__title">
-          Vous êtes <em>{result.percentage}%</em> compatibles.
+          Vous êtes <em>{Math.round(result.percentage)}%</em> compatibles.
         </h1>
-        <p className="result-hero__level">{LEVEL_LABELS[result.level] || result.level}</p>
+        <p className="result-hero__level">{words.levels[result.level] || result.level}</p>
 
         <div className="result-hero__ring">
           <ScoreRing value={result.percentage} size={240} stroke={14} />
@@ -168,8 +166,8 @@ export default function Result() {
           <header className="result-card__head">
             <span className="result-card__icon strengths"><Heart size={18} /></span>
             <div>
-              <h2>Vos forces communes</h2>
-              <p>Là où vous résonnez naturellement.</p>
+              <h2>{words.strengthsTitle}</h2>
+              <p>{words.strengthsSub}</p>
             </div>
           </header>
           {result.strengths.pillars?.length > 0 && (
@@ -197,8 +195,8 @@ export default function Result() {
           <header className="result-card__head">
             <span className="result-card__icon sensitive"><AlertCircle size={18} /></span>
             <div>
-              <h2>À explorer ensemble</h2>
-              <p>Des zones à creuser, sans jugement.</p>
+              <h2>{words.sensitiveTitle}</h2>
+              <p>{words.sensitiveSub}</p>
             </div>
           </header>
           {result.sensitive_zones.pillars?.length > 0 && (
@@ -226,8 +224,8 @@ export default function Result() {
           <header className="result-card__head">
             <span className="result-card__icon advice"><Lightbulb size={18} /></span>
             <div>
-              <h2>Conseils personnalisés</h2>
-              <p>{advices.length} idée{advices.length > 1 ? 's' : ''} pour cultiver votre lien.</p>
+              <h2>{words.adviceTitle}</h2>
+              <p>{words.adviceSub(advices.length)}</p>
             </div>
           </header>
           <div className="advice-carousel">
@@ -281,19 +279,36 @@ export default function Result() {
         </motion.section>
       )}
 
-      <div className="result-coach-cta">
-        <div>
-          <h3>Envie d'en parler ?</h3>
-          <p>Le coach IA peut vous aider à explorer un sujet précis de ce résultat, à deux.</p>
+      {suggestDuo ? (
+        <div className="result-coach-cta">
+          <div>
+            <h3>Envie d'aller plus loin ?</h3>
+            <p>
+              Formez un duo{result.partner_name ? ` avec ${result.partner_name}` : ''} : question du jour, coach IA
+              et nouveaux tests à deux. Ce résultat rejoindra votre historique commun.
+            </p>
+          </div>
+          <Link to="/app?create=exploring" className="btn btn-primary">
+            <HeartHandshake size={16} /> Former un duo
+          </Link>
         </div>
-        <Link to="/app/coach" className="btn btn-primary">
-          <MessagesSquare size={16} /> Parler au coach
-        </Link>
-      </div>
+      ) : (
+        <div className="result-coach-cta">
+          <div>
+            <h3>Envie d'en parler ?</h3>
+            <p>Le coach IA peut vous aider à explorer un sujet précis de ce résultat, à deux.</p>
+          </div>
+          <Link to="/app/coach" className="btn btn-primary">
+            <MessagesSquare size={16} /> Parler au coach
+          </Link>
+        </div>
+      )}
 
       <div className="result-footer-actions">
         <Link to="/app" className="btn btn-ghost">Tableau de bord</Link>
-        <Link to="/app/history" className="btn btn-ghost">Historique</Link>
+        {isMatch
+          ? <Link to="/app/profile" className="btn btn-ghost">Mes comparaisons</Link>
+          : <Link to="/app/history" className="btn btn-ghost">Historique</Link>}
       </div>
     </div>
   );

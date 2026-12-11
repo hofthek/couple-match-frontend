@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Heart, ArrowLeft, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
+import PasswordInput from '../components/PasswordInput';
 import './Auth.css';
 
 export default function Login() {
@@ -69,8 +70,7 @@ export default function Login() {
           </label>
           <label>
             Mot de passe
-            <input
-              type="password"
+            <PasswordInput
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

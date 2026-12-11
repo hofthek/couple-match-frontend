@@ -100,6 +100,12 @@ export default function Landing() {
             </Link>
             <Link to="/login" className="btn btn-ghost btn-lg">J'ai déjà un compte</Link>
           </div>
+          <p className="hero-solo">
+            Pas encore en couple ?{' '}
+            <Link to={`/register?redirect=${encodeURIComponent('/app/profile')}`}>
+              Faites le test seul·e et envoyez votre lien <ArrowRight size={14} />
+            </Link>
+          </p>
           <div className="hero-trust">
             <span><ShieldCheck size={14} /> 100 % privé</span>
             <span>·</span>
