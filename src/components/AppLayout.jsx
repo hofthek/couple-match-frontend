@@ -1,8 +1,9 @@
 import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
-import { Heart, LayoutDashboard, ListChecks, History, LogOut, Sun, MessagesSquare, UserRound } from 'lucide-react';
+import { Heart, HeartHandshake, LayoutDashboard, ListChecks, History, LogOut, Sun, MessagesSquare, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Avatar from './Avatar';
 import InstallButton from './InstallButton';
+import { useDatingStatus } from '../lib/datingStatus';
 import './AppLayout.css';
 
 const NAV = [
@@ -13,11 +14,15 @@ const NAV = [
   { to: '/app/history', label: 'Historique', icon: History },
   // Sur mobile, la barre du bas reste à 5 entrées : le profil s'ouvre depuis l'accueil.
   { to: '/app/profile', label: 'Profil', icon: UserRound, desktopOnly: true },
+  // Rencontres : seulement quand la fonctionnalité est ouverte à ce compte.
+  { to: '/app/rencontres', label: 'Rencontres', icon: HeartHandshake, desktopOnly: true, dating: true },
 ];
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const dating = useDatingStatus();
+  const nav = NAV.filter((item) => !item.dating || dating?.available);
 
   function handleLogout() {
     logout();
@@ -34,7 +39,7 @@ export default function AppLayout() {
           </Link>
 
           <nav className="app-nav" aria-label="Navigation principale">
-            {NAV.map((item) => {
+            {nav.map((item) => {
               const Icon = item.icon;
               return (
                 <NavLink
@@ -45,6 +50,9 @@ export default function AppLayout() {
                 >
                   <Icon size={15} />
                   <span>{item.label}</span>
+                  {item.dating && dating?.unread > 0 && (
+                    <span className="app-nav__badge" aria-label={`${dating.unread} messages non lus`}>{dating.unread}</span>
+                  )}
                 </NavLink>
               );
             })}
@@ -72,7 +80,7 @@ export default function AppLayout() {
       </main>
 
       <nav className="app-bottom-nav" aria-label="Navigation mobile">
-        {NAV.filter((item) => !item.desktopOnly).map((item) => {
+        {nav.filter((item) => !item.desktopOnly).map((item) => {
           const Icon = item.icon;
           return (
             <NavLink

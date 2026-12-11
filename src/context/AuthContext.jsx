@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { resetDatingStatus } from '../lib/datingStatus';
 
 const AuthContext = createContext(null);
 
@@ -16,12 +17,14 @@ export function AuthProvider({ children }) {
   const login = useCallback((userData, token) => {
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(userData));
+    resetDatingStatus();
     setUser(userData);
   }, []);
 
   const logout = useCallback(() => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    resetDatingStatus();
     setUser(null);
   }, []);
 

@@ -12,6 +12,7 @@ import LoadingSkeleton from '../components/LoadingSkeleton';
 import Avatar from '../components/Avatar';
 import { useToast } from '../components/useToast';
 import { resultTone } from '../lib/relationship';
+import DatingTeaser from '../components/DatingTeaser';
 import './Profile.css';
 
 export default function Profile() {
@@ -193,6 +194,8 @@ export default function Profile() {
             </p>
           </section>
         )}
+
+        {progress.complete && <DatingTeaser />}
 
         <section className="card profile-matches">
           <header>

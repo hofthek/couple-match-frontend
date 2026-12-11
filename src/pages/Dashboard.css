@@ -551,3 +551,4 @@
   .invite-meta__row { align-items: stretch; }
   .invite-code { align-self: stretch; justify-content: center; }
 }
+.dashboard-dating { margin-top: var(--space-4); }

@@ -1,4 +1,4 @@
-import { useCallback, useState, useRef } from 'react';
+import { useCallback, useMemo, useState, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, AlertCircle, Info } from 'lucide-react';
 import { ToastContext } from './ToastContext';
@@ -22,13 +22,15 @@ export function ToastProvider({ children }) {
     return id;
   }, [remove]);
 
-  const api = {
+  // Objet stable : les pages peuvent le mettre dans les dépendances d'un effet sans relancer
+  // leur chargement à chaque message affiché.
+  const api = useMemo(() => ({
     show,
     success: (msg, opts) => show(msg, { ...opts, type: 'success' }),
     error: (msg, opts) => show(msg, { ...opts, type: 'error' }),
     info: (msg, opts) => show(msg, { ...opts, type: 'info' }),
     dismiss: remove,
-  };
+  }), [show, remove]);
 
   return (
     <ToastContext.Provider value={api}>

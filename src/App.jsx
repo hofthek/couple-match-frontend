@@ -15,6 +15,8 @@ import Daily from './pages/Daily';
 import Coach from './pages/Coach';
 import Profile from './pages/Profile';
 import CompatibilityInvite from './pages/CompatibilityInvite';
+import Dating from './pages/Dating';
+import DatingChat from './pages/DatingChat';
 import { hideSplash } from './splash';
 import './App.css';
 
@@ -58,6 +60,10 @@ export default function App() {
         <Route path="coach/:conversationId" element={<Coach />} />
         <Route path="profile" element={<Profile />} />
         <Route path="profile/test" element={<Questionnaire mode="solo" key="solo" />} />
+        <Route path="rencontres" element={<Dating section="suggestions" />} />
+        <Route path="rencontres/discussions" element={<Dating section="matches" />} />
+        <Route path="rencontres/discussions/:id" element={<DatingChat />} />
+        <Route path="rencontres/profil" element={<Dating section="profile" />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

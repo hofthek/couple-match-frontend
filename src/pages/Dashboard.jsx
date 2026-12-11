@@ -14,6 +14,7 @@ import LoadingSkeleton from '../components/LoadingSkeleton';
 import { AvatarPair } from '../components/Avatar';
 import Avatar from '../components/Avatar';
 import { useToast } from '../components/useToast';
+import DatingTeaser from '../components/DatingTeaser';
 import RelationshipPicker from '../components/RelationshipPicker';
 import { RELATIONSHIP_OPTIONS, relationshipLabel } from '../lib/relationship';
 import './Dashboard.css';
@@ -316,6 +317,7 @@ export default function Dashboard() {
                 <p>Passez le test seul·e, puis envoyez votre lien : vous saurez si vous êtes compatibles avant de vous engager.</p>
               </Link>
             </div>
+            <div className="dashboard-dating"><DatingTeaser /></div>
 
             <AnimatePresence mode="wait">
               {mode === 'create' && (
