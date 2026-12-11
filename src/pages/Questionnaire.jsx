@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check, Clock, Send, Sparkles, Loader2 } from 'lucide-react';
@@ -28,6 +28,11 @@ export default function Questionnaire({ mode = 'couple' }) {
   const [error, setError] = useState('');
   const navigate = useNavigate();
   const toast = useToast();
+  // Passage automatique à la question suivante après un choix : un seul à la fois, annulé par une
+  // navigation manuelle (sinon « Suivant » + passage automatique sautaient une question).
+  const advanceTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(advanceTimer.current), []);
 
   const loadSoloProfile = useCallback(async () => {
     try {
@@ -130,11 +135,14 @@ export default function Questionnaire({ mode = 'couple' }) {
   }
 
   function handleOption(optionId) {
-    const q = questions[currentIndex];
+    const index = currentIndex;
+    const q = questions[index];
     setAnswers((prev) => ({ ...prev, [q.id]: optionId }));
-    if (currentIndex < questions.length - 1) {
+    clearTimeout(advanceTimer.current);
+    if (index < questions.length - 1) {
       setDirection(1);
-      setTimeout(() => setCurrentIndex((i) => i + 1), 240);
+      // N'avance que si l'on est toujours sur la question qui vient d'être répondue.
+      advanceTimer.current = setTimeout(() => setCurrentIndex((i) => (i === index ? index + 1 : i)), 240);
     }
   }
 
@@ -326,11 +334,24 @@ export default function Questionnaire({ mode = 'couple' }) {
   const remainingMins = Math.max(1, Math.round((remaining * 12) / 60)); // ~12s/question
 
   function go(delta) {
+    clearTimeout(advanceTimer.current);
     const next = currentIndex + delta;
     if (next < 0 || next >= total) return;
     setDirection(delta);
     setCurrentIndex(next);
   }
+
+  // Dernière question atteinte avec des réponses manquantes : retour à la première question sans réponse.
+  function goToFirstMissing() {
+    clearTimeout(advanceTimer.current);
+    const index = questions.findIndex((qu) => !answers[qu.id]);
+    if (index === -1) return;
+    setDirection(index > currentIndex ? 1 : -1);
+    setCurrentIndex(index);
+    toast.info(`Il reste ${remaining} question${remaining > 1 ? 's' : ''} sans réponse`);
+  }
+
+  const isLast = currentIndex === total - 1;
 
   return (
     <div className="questionnaire questionnaire-quiz">
@@ -420,11 +441,20 @@ export default function Questionnaire({ mode = 'couple' }) {
         >
           <ArrowLeft size={16} /> Précédent
         </button>
-        {currentIndex === total - 1 && answeredCount === total ? (
+        {isLast && answeredCount === total ? (
           <button type="button" className="btn btn-primary" onClick={handleSubmit} disabled={submitting}>
             {submitting
               ? <><Loader2 size={16} className="spin" /> Envoi…</>
               : <><Send size={16} /> {solo && linkToken ? 'Voir notre compatibilité' : 'Envoyer mes réponses'}</>}
+          </button>
+        ) : isLast && answers[q.id] ? (
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={goToFirstMissing}
+            aria-label={`Répondre aux ${remaining} question${remaining > 1 ? 's' : ''} sans réponse`}
+          >
+            Compléter ({remaining}) <ArrowRight size={16} />
           </button>
         ) : (
           <button
