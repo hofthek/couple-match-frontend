@@ -1,9 +1,10 @@
 import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
-import { Heart, HeartHandshake, LayoutDashboard, ListChecks, History, LogOut, Sun, MessagesSquare, UserRound } from 'lucide-react';
+import { Bell, Heart, HeartHandshake, LayoutDashboard, ListChecks, History, LogOut, Sun, MessagesSquare, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Avatar from './Avatar';
 import InstallButton from './InstallButton';
 import { useDatingStatus } from '../lib/datingStatus';
+import { useAnnouncements } from '../lib/announcements';
 import { disablePush } from '../pwa/push';
 import './AppLayout.css';
 
@@ -22,6 +23,8 @@ export default function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const dating = useDatingStatus();
+  const announcements = useAnnouncements();
+  const unreadNews = announcements?.unread ?? 0;
   const nav = NAV.filter((item) => !item.dating || dating?.available);
 
   async function handleLogout() {
@@ -63,6 +66,15 @@ export default function AppLayout() {
 
           <div className="app-user">
             <InstallButton />
+            <NavLink
+              to="/app/messages"
+              className={({ isActive }) => `app-user__news ${isActive ? 'is-active' : ''}`}
+              title="Messages de CoupleMatch"
+              aria-label={unreadNews > 0 ? `Messages de CoupleMatch, ${unreadNews} non lu${unreadNews > 1 ? 's' : ''}` : 'Messages de CoupleMatch'}
+            >
+              <Bell size={17} aria-hidden="true" />
+              {unreadNews > 0 && <span className="app-nav__badge" aria-hidden="true">{unreadNews > 9 ? '9+' : unreadNews}</span>}
+            </NavLink>
             <Avatar name={user?.name} size={32} />
             <span className="app-user__name">{user?.name}</span>
             <button

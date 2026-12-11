@@ -17,6 +17,7 @@ import Profile from './pages/Profile';
 import CompatibilityInvite from './pages/CompatibilityInvite';
 import Dating from './pages/Dating';
 import DatingChat from './pages/DatingChat';
+import Messages from './pages/Messages';
 import { hideSplash } from './splash';
 import './App.css';
 
@@ -64,6 +65,7 @@ export default function App() {
         <Route path="rencontres/discussions" element={<Dating section="matches" />} />
         <Route path="rencontres/discussions/:id" element={<DatingChat />} />
         <Route path="rencontres/profil" element={<Dating section="profile" />} />
+        <Route path="messages" element={<Messages />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

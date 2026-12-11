@@ -92,6 +92,31 @@
   color: var(--text-primary);
   font-weight: 500;
 }
+.app-user__news {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--text-secondary);
+  transition: color 0.2s, background 0.2s;
+}
+.app-user__news:hover,
+.app-user__news.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.app-user__news .app-nav__badge {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  margin: 0;
+}
 .app-user__logout {
   width: 34px;
   height: 34px;

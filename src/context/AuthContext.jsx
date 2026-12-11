@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { resetDatingStatus } from '../lib/datingStatus';
+import { resetAnnouncements } from '../lib/announcements';
 import { disablePush } from '../pwa/push';
 
 const AuthContext = createContext(null);
@@ -19,6 +20,7 @@ export function AuthProvider({ children }) {
     localStorage.setItem('token', token);
     localStorage.setItem('user', JSON.stringify(userData));
     resetDatingStatus();
+    resetAnnouncements();
     setUser(userData);
   }, []);
 
@@ -26,6 +28,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     resetDatingStatus();
+    resetAnnouncements();
     // Cet appareil ne doit plus recevoir les notifications du compte qui se déconnecte.
     disablePush({ server: false }).catch(() => {});
     setUser(null);
