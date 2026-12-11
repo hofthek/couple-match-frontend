@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Loader2, Pencil, X } from 'lucide-react';
+import { Check, Download, Loader2, Pencil, X } from 'lucide-react';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import Avatar from './Avatar';
@@ -15,6 +15,30 @@ export default function AccountCard() {
   const [name, setName] = useState(user?.name ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  // « Télécharger mes données » : fichier JSON envoyé par l'API (avec le jeton, donc pas un simple lien).
+  async function downloadData() {
+    setExporting(true);
+    try {
+      const response = await api.get('/account/export', { responseType: 'blob' });
+      const disposition = response.headers['content-disposition'] || '';
+      const filename = disposition.match(/filename="([^"]+)"/)?.[1] || `couplematch-mes-donnees-${new Date().toISOString().slice(0, 10)}.json`;
+      const url = URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success('Vos données sont téléchargées');
+    } catch (err) {
+      toast.error(err.response?.status === 429 ? 'Trop de téléchargements. Réessayez dans une minute.' : 'Le téléchargement a échoué.');
+    } finally {
+      setExporting(false);
+    }
+  }
 
   function startEditing() {
     setName(user?.name ?? '');
@@ -78,6 +102,15 @@ export default function AccountCard() {
             </button>
           </>
         )}
+      </div>
+      <div className="account-card__export">
+        <div>
+          <strong>Mes données</strong>
+          <p>Un fichier avec votre compte, vos duos, vos réponses, la question du jour, le coach et les Rencontres.</p>
+        </div>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={downloadData} disabled={exporting}>
+          {exporting ? <Loader2 size={14} className="spin" /> : <Download size={14} />} Télécharger mes données
+        </button>
       </div>
     </section>
   );
