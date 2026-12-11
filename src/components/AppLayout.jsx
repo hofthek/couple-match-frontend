@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import Avatar from './Avatar';
 import InstallButton from './InstallButton';
 import { useDatingStatus } from '../lib/datingStatus';
+import { disablePush } from '../pwa/push';
 import './AppLayout.css';
 
 const NAV = [
@@ -24,7 +25,9 @@ export default function AppLayout() {
   const dating = useDatingStatus();
   const nav = NAV.filter((item) => !item.dating || dating?.available);
 
-  function handleLogout() {
+  async function handleLogout() {
+    // Désabonnement côté serveur tant que la session est encore valide.
+    await disablePush().catch(() => {});
     logout();
     navigate('/', { replace: true });
   }

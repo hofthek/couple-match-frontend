@@ -9,6 +9,7 @@ import api from '../api/client';
 import Avatar from '../components/Avatar';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import DatingProfileForm from '../components/DatingProfileForm';
+import PushToggle from '../components/PushToggle';
 import { useToast } from '../components/useToast';
 import { LEVEL_LABELS, refreshDatingStatus, useDatingStatus } from '../lib/datingStatus';
 import './Dating.css';
@@ -255,27 +256,30 @@ function Matches() {
   }
 
   return (
-    <ul className="dating-matches">
-      {items.map((m) => (
-        <li key={m.id}>
-          <Link to={`/app/rencontres/discussions/${m.id}`} className={`card dating-match ${m.open ? '' : 'is-closed'}`}>
-            <Avatar name={m.other.first_name} size={44} />
-            <div className="dating-match__body">
-              <p className="dating-match__name">
-                {m.other.first_name}{m.other.age ? `, ${m.other.age} ans` : ''}
-                {m.percentage !== null && <span className="dating-match__pct">{m.percentage}%</span>}
-              </p>
-              <p className="dating-match__last">
-                {!m.open ? 'Discussion terminée'
-                  : m.last_message ? `${m.last_message.mine ? 'Vous : ' : ''}${m.last_message.body}`
-                    : 'Dites bonjour !'}
-              </p>
-            </div>
-            {m.unread > 0 && <span className="dating-match__unread" aria-label={`${m.unread} non lus`}>{m.unread}</span>}
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className="dating-stack">
+      <PushToggle compact />
+      <ul className="dating-matches">
+        {items.map((m) => (
+          <li key={m.id}>
+            <Link to={`/app/rencontres/discussions/${m.id}`} className={`card dating-match ${m.open ? '' : 'is-closed'}`}>
+              <Avatar name={m.other.first_name} size={44} />
+              <div className="dating-match__body">
+                <p className="dating-match__name">
+                  {m.other.first_name}{m.other.age ? `, ${m.other.age} ans` : ''}
+                  {m.percentage !== null && <span className="dating-match__pct">{m.percentage}%</span>}
+                </p>
+                <p className="dating-match__last">
+                  {!m.open ? 'Discussion terminée'
+                    : m.last_message ? `${m.last_message.mine ? 'Vous : ' : ''}${m.last_message.body}`
+                      : 'Dites bonjour !'}
+                </p>
+              </div>
+              {m.unread > 0 && <span className="dating-match__unread" aria-label={`${m.unread} non lus`}>{m.unread}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -307,6 +311,7 @@ function ProfileSection({ status }) {
         profile={status.profile}
         onSaved={() => refreshDatingStatus()}
       />
+      <PushToggle />
       <section className="card dating-safety">
         <h2><ShieldCheck size={18} /> Rester en sécurité</h2>
         <ul>{SAFETY_TIPS.map((t) => <li key={t}>{t}</li>)}</ul>

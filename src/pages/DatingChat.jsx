@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Ban, Flag, Loader2, MapPin, Send, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
 import api from '../api/client';
 import Avatar from '../components/Avatar';
+import PushToggle from '../components/PushToggle';
 import LoadingSkeleton from '../components/LoadingSkeleton';
 import { useToast } from '../components/useToast';
 import { refreshDatingStatus, useDatingStatus } from '../lib/datingStatus';
@@ -147,7 +148,10 @@ export default function DatingChat() {
         </div>
         {other.bio && <p className="dating-chat__bio">{other.first_name} : « {other.bio} »</p>}
         {messages.length === 0 && match.open && (
-          <p className="dating-chat__empty">C'est réciproque ! Lancez la conversation, par exemple sur un point de votre résultat.</p>
+          <>
+            <p className="dating-chat__empty">C'est réciproque ! Lancez la conversation, par exemple sur un point de votre résultat.</p>
+            <PushToggle compact />
+          </>
         )}
         {messages.map((m) => (
           <div key={m.id} className={`dating-msg ${m.mine ? 'is-mine' : ''}`}>

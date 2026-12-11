@@ -14,7 +14,7 @@ export default defineConfig({
       // (un questionnaire à moitié rempli ne doit pas être perdu).
       registerType: 'autoUpdate',
       injectRegister: 'script-defer',
-      includeAssets: ['favicon.ico', 'icon.svg', 'apple-touch-icon-180x180.png'],
+      includeAssets: ['favicon.ico', 'icon.svg', 'apple-touch-icon-180x180.png', 'notification-badge.png'],
       manifest: {
         id: '/app',
         name: 'CoupleMatch – Compatibilité de couple',
@@ -48,6 +48,8 @@ export default defineConfig({
         globIgnores: ['splash/apple-splash-*'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
+        // Réception des notifications push et clic sur une notification (public/push-sw.js).
+        importScripts: ['/push-sw.js'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
