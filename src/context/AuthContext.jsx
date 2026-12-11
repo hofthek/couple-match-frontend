@@ -34,6 +34,15 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  // Données du compte modifiées (nom) : même session, nouvelles informations.
+  const updateUser = useCallback((patch) => {
+    setUser((current) => {
+      const next = { ...current, ...patch };
+      localStorage.setItem('user', JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
     const onLogout = () => logout();
     window.addEventListener('auth:logout', onLogout);
@@ -42,7 +51,7 @@ export function AuthProvider({ children }) {
   }, [logout]);
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ user, login, logout, updateUser, loading, isAuthenticated: !!user }}>
       {children}
     </AuthContext.Provider>
   );

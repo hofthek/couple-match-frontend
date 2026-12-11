@@ -1,0 +1,44 @@
+.account-card h2 { margin: 0 0 var(--space-4); font-size: var(--text-lg); }
+.account-card__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.account-card__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.account-card__info strong,
+.account-card__info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-card__info span { color: var(--text-secondary); font-size: var(--text-sm); }
+.account-card__form { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.account-card__label { font-size: var(--text-sm); font-weight: 600; }
+.account-card__field { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.account-card__field input {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+}
+.account-card__field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-muted);
+}
+.account-card__error { margin: 0; color: var(--error); font-size: var(--text-sm); }
+.account-card__hint { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+
+@media (max-width: 640px) {
+  .account-card__row { align-items: flex-start; }
+}

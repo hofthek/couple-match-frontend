@@ -13,6 +13,7 @@ import Avatar from '../components/Avatar';
 import { useToast } from '../components/useToast';
 import { resultTone } from '../lib/relationship';
 import DatingTeaser from '../components/DatingTeaser';
+import AccountCard from '../components/AccountCard';
 import DeleteAccount from '../components/DeleteAccount';
 import './Profile.css';
 
@@ -252,6 +253,7 @@ export default function Profile() {
           </section>
         )}
 
+        <AccountCard />
         <DeleteAccount />
       </div>
     </div>
