@@ -50,9 +50,10 @@ export default function AppLayout() {
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) => `app-nav__link ${isActive ? 'is-active' : ''}`}
+                  title={item.label}
                 >
-                  <Icon size={15} />
-                  <span>{item.label}</span>
+                  <Icon size={15} aria-hidden="true" />
+                  <span className="app-nav__label">{item.label}</span>
                   {item.dating && dating?.unread > 0 && (
                     <span className="app-nav__badge" aria-label={`${dating.unread} messages non lus`}>{dating.unread}</span>
                   )}
