@@ -5,8 +5,8 @@ import { useToast } from './useToast';
 import './PushToggle.css';
 
 const TEXT = {
-  off: 'Recevez une notification pour la question du jour, les réponses du coach, vos nouveaux résultats, les messages de l\'équipe et les Rencontres, même application fermée.',
-  on: 'Vous êtes prévenu·e sur cet appareil de la question du jour, des réponses du coach, de vos nouveaux résultats, des messages de l\'équipe et des Rencontres. Le contenu des messages n\'apparaît jamais dans la notification.',
+  off: 'Recevez une notification quand votre partenaire vous rejoint, pour la question du jour, les réponses du coach, vos nouveaux résultats, les messages de l\'équipe et les Rencontres, même application fermée.',
+  on: 'Vous êtes prévenu·e sur cet appareil de l\'arrivée de votre partenaire, de la question du jour, des réponses du coach, de vos nouveaux résultats, des messages de l\'équipe et des Rencontres. Le contenu des messages n\'apparaît jamais dans la notification.',
   denied: 'Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur, puis revenez ici.',
   'ios-install': 'Sur iPhone, ajoutez d\'abord CoupleMatch à l\'écran d\'accueil (bouton Partager, puis « Sur l\'écran d\'accueil »), puis ouvrez l\'application depuis son icône.',
 };

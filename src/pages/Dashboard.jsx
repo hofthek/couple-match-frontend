@@ -14,6 +14,7 @@ import LoadingSkeleton from '../components/LoadingSkeleton';
 import { AvatarPair } from '../components/Avatar';
 import Avatar from '../components/Avatar';
 import { useToast } from '../components/useToast';
+import PushToggle from '../components/PushToggle';
 import DatingTeaser from '../components/DatingTeaser';
 import RelationshipPicker from '../components/RelationshipPicker';
 import { RELATIONSHIP_OPTIONS, relationshipLabel } from '../lib/relationship';
@@ -381,6 +382,7 @@ export default function Dashboard() {
           >
             {/* Couple status */}
             {!hasPartner ? (
+              <>
               <section className="card invite-card">
                 <header className="invite-card__head">
                   <span className="badge"><Hourglass size={12} /> En attente · {relationshipLabel(couple.relationship_status)}</span>
@@ -445,6 +447,9 @@ export default function Dashboard() {
                   <X size={14} /> Annuler l'invitation
                 </button>
               </section>
+              {/* Être prévenu·e dès que l'autre personne rejoint le duo. */}
+              <PushToggle compact />
+              </>
             ) : (
               <section className="card couple-card">
                 <div className="couple-card__top">
