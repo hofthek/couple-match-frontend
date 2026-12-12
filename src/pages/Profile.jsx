@@ -13,6 +13,7 @@ import Avatar from '../components/Avatar';
 import { useToast } from '../components/useToast';
 import { resultTone } from '../lib/relationship';
 import DatingTeaser from '../components/DatingTeaser';
+import PortraitCard from '../components/PortraitCard';
 import AccountCard from '../components/AccountCard';
 import DeleteAccount from '../components/DeleteAccount';
 import './Profile.css';
@@ -128,6 +129,8 @@ export default function Profile() {
       </motion.header>
 
       <div className="profile-stack">
+        {progress.complete && <PortraitCard />}
+
         {!progress.complete ? (
           <section className="card profile-start">
             <div>
