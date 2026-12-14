@@ -51,16 +51,24 @@
 }
 
 /* ---------- Top nav ---------- */
+/* Les entrées sont regroupées dans une barre en pilule, centrée. Le rembourrage
+   laisse la place au contour de focus (sinon le défilement horizontal le coupe). */
 .app-nav {
+  justify-self: center;
   display: flex;
-  justify-content: safe center;
-  gap: var(--space-1);
+  gap: 2px;
+  max-width: 100%;
   min-width: 0;
+  padding: 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.025);
   overflow-x: auto;
   scrollbar-width: none;
 }
 .app-nav::-webkit-scrollbar { display: none; }
 .app-nav__link {
+  position: relative;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
@@ -69,41 +77,44 @@
   text-decoration: none;
   font-weight: 500;
   font-size: var(--text-sm);
-  padding: var(--space-2) var(--space-4);
+  line-height: 1;
+  padding: 9px var(--space-4);
   border-radius: var(--radius-full);
-  transition: color 0.2s, background 0.2s;
+  transition: color 0.2s, background 0.2s, box-shadow 0.2s;
 }
-.app-nav__link:hover { color: var(--text-primary); background: var(--bg-card); }
+.app-nav__link:hover { color: var(--text-primary); background: var(--bg-card-hover); }
 .app-nav__link.is-active {
-  color: var(--accent);
+  color: var(--text-primary);
   background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(255, 61, 138, 0.28);
 }
+.app-nav__link.is-active svg { color: var(--accent); }
+.app-nav__link .app-nav__badge { margin-left: -2px; }
 
 /* ---------- User ---------- */
 .app-user {
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
-.app-user__name {
-  white-space: nowrap;
-  font-size: var(--text-sm);
-  color: var(--text-primary);
-  font-weight: 500;
+.app-user .install-btn {
+  height: 36px;
+  padding: 0 var(--space-4);
+  border-color: var(--border-default);
 }
 .app-user__news {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   color: var(--text-secondary);
   transition: color 0.2s, background 0.2s;
 }
-.app-user__news:hover,
+.app-user__news:hover { color: var(--text-primary); background: var(--bg-card-hover); }
 .app-user__news.is-active {
   color: var(--accent);
   background: var(--accent-soft);
@@ -116,12 +127,6 @@
   height: 16px;
   padding: 0 4px;
   margin: 0;
-}
-.app-user__logout {
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border-radius: 50%;
 }
 
 /* ---------- Main ---------- */
@@ -153,24 +158,31 @@
   gap: 2px;
   color: var(--text-muted);
   text-decoration: none;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
-  padding: var(--space-2) 2px;
+  padding: var(--space-1) 2px;
   border-radius: var(--radius-md);
   transition: color 0.2s;
-  /* Les entrées se partagent la largeur selon leur libellé (6 entrées tiennent dès 320 px). */
-  flex: 1 1 auto;
+  /* Cinq entrées au plus, de largeur égale. */
+  flex: 1 1 0;
   min-width: 0;
   max-width: 96px;
 }
 .app-bottom-nav__icon {
   position: relative;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  transition: background 0.2s;
 }
+.app-bottom-nav__link.is-active .app-bottom-nav__icon { background: var(--accent-soft); }
 .app-bottom-nav__icon .app-nav__badge {
   position: absolute;
-  top: -6px;
-  right: -10px;
+  top: -4px;
+  right: 2px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
@@ -192,7 +204,6 @@
     padding: var(--space-3) var(--space-4);
   }
   .app-nav { display: none; }
-  .app-user__name { display: none; }
   .app-main {
     padding: var(--space-6) var(--space-4) var(--space-20);
   }
@@ -213,14 +224,11 @@
   font-weight: 700;
 }
 
-/* Sept entrées : on libère de la place par étapes avant de passer à la barre du bas.
-   Les libellés masqués restent lus par les lecteurs d'écran. */
-@media (max-width: 1440px) {
-  .app-user__name { display: none; }
-}
-@media (max-width: 1280px) {
-  .app-nav__link { padding: var(--space-2) var(--space-3); }
-  .install-btn__label {
+/* Quand la place manque : d'abord le libellé « Installer », puis ceux de la barre
+   (les icônes restent, avec une info-bulle ; les libellés masqués restent lus par
+   les lecteurs d'écran). En dessous de 720 px, la barre du bas prend le relais. */
+@media (max-width: 1100px) {
+  .app-header .install-btn__label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -228,9 +236,9 @@
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
   }
-  .app-header .install-btn { padding: var(--space-2); width: 34px; height: 34px; justify-content: center; border-radius: 50%; }
+  .app-header .install-btn { width: 36px; padding: 0; border-radius: 50%; }
 }
-@media (max-width: 1060px) {
+@media (max-width: 940px) {
   .app-nav__label {
     position: absolute;
     width: 1px;
@@ -239,6 +247,6 @@
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
   }
-  .app-nav__link { position: relative; padding: var(--space-2) var(--space-3); }
-  .app-nav__link .app-nav__badge { position: absolute; top: -2px; right: -2px; min-width: 16px; height: 16px; }
+  .app-nav__link { padding: 9px var(--space-3); }
+  .app-nav__link .app-nav__badge { position: absolute; top: -2px; right: -2px; min-width: 16px; height: 16px; margin: 0; }
 }

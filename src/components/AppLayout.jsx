@@ -1,20 +1,19 @@
 import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
-import { Bell, Heart, HeartHandshake, LayoutDashboard, ListChecks, History, LogOut, Sun, MessagesSquare, UserRound } from 'lucide-react';
+import { Bell, Heart, HeartHandshake, LayoutDashboard, ListChecks, Sun, MessagesSquare } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import Avatar from './Avatar';
+import AccountMenu from './AccountMenu';
 import InstallButton from './InstallButton';
 import { useDatingStatus } from '../lib/datingStatus';
 import { useAnnouncements } from '../lib/announcements';
 import { disablePush } from '../pwa/push';
 import './AppLayout.css';
 
+// Le profil et l'historique sont dans le menu du compte (avatar).
 const NAV = [
   { to: '/app', label: 'Accueil', icon: LayoutDashboard, end: true },
   { to: '/app/daily', label: 'Du jour', icon: Sun },
   { to: '/app/questionnaire', label: 'Test', icon: ListChecks },
   { to: '/app/coach', label: 'Coach', icon: MessagesSquare },
-  { to: '/app/history', label: 'Historique', icon: History },
-  { to: '/app/profile', label: 'Profil', icon: UserRound },
   // Rencontres : seulement quand la fonctionnalité est ouverte à ce compte.
   { to: '/app/rencontres', label: 'Rencontres', icon: HeartHandshake, dating: true },
 ];
@@ -75,17 +74,7 @@ export default function AppLayout() {
               <Bell size={17} aria-hidden="true" />
               {unreadNews > 0 && <span className="app-nav__badge" aria-hidden="true">{unreadNews > 9 ? '9+' : unreadNews}</span>}
             </NavLink>
-            <Avatar name={user?.name} size={32} />
-            <span className="app-user__name">{user?.name}</span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="btn btn-ghost btn-sm app-user__logout"
-              title="Se déconnecter"
-              aria-label="Se déconnecter"
-            >
-              <LogOut size={15} />
-            </button>
+            <AccountMenu user={user} onLogout={handleLogout} />
           </div>
         </div>
       </header>
